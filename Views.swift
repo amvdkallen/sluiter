@@ -77,7 +77,8 @@ struct RowView: View {
 
     private var subtitleText: String {
         guard item.kind == .app else { return item.subtitle }
-        let usage = UsageTracker.shared.describe(item.lastUsed)
+        let launched = NSRunningApplication(processIdentifier: item.pid)?.launchDate
+        let usage = UsageTracker.shared.describe(item.lastUsed, launched: launched)
         return item.subtitle.isEmpty ? usage : "\(item.subtitle) · \(usage)"
     }
 
