@@ -83,15 +83,21 @@ struct Metrics {
     var cpuNanos: [pid_t: UInt64] = [:]
     var hung: Set<pid_t> = []
     var hangChecked = false
+    /// Items (pid's uit de lijst) waarvan de app of een hulpproces nu geluid maakt.
+    var playingAudio: Set<pid_t> = []
     var timestamp: UInt64 = 0
 
     static func measure(pids: [pid_t], checkHang: Bool) -> Metrics {
         let tree = ProcTree()
         var m = Metrics()
         m.timestamp = tree.timestamp
+        let audible = AudioActivity.playingPIDs()
         for pid in pids {
             m.memoryMB[pid] = tree.totalMB(pid)
             m.cpuNanos[pid] = tree.totalCPUNanos(pid)
+            if !audible.isEmpty, tree.family(pid).contains(where: audible.contains) {
+                m.playingAudio.insert(pid)
+            }
         }
         if checkHang {
             m.hangChecked = true

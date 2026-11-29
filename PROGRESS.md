@@ -7,7 +7,7 @@ Bij onderbreking (usage limit): `git log --oneline` + deze lijst laten zien waar
 - Typen = filteren (blijft zo). Acties dus via ⌘-toetsen, knoppen en rechtermuisklik.
 - ↑↓ kiezen · ⇧↑↓ markeren uitbreiden · ⌘-klik markeren · ⌘A alles markeren
 - Spatie/⏎ sluit gemarkeerde items (of geselecteerde) · ⇧⏎ geforceerd
-- ⌘P beschermen aan/uit · ⌘⌫ Opruimen (alles behalve beschermd, 2× bevestigen)
+- ⌘P beschermen aan/uit · ⌘G apps met geluid markeren · ⌘⌫ Opruimen (alles behalve beschermd, 2× bevestigen)
 - ⇥ / ⌘1…4 wisselen tussen tabbladen (Apps, Vensters, Tabbladen, Processen)
 - → spring naar venster/app · ⌘, Instellingen
 
@@ -24,6 +24,7 @@ Bij onderbreking (usage limit): `git log --oneline` + deze lijst laten zien waar
 - [x] 10+11. Spring naar venster + vensters groeperen per app
 - [x] 12. Werksets opslaan/herstellen
 - [x] 13. Achtergrondprocessen
+- [x] 14. Geluid: 🔊 bij apps die audio afspelen (CoreAudio, helpers via responsible-pid), ⌘G markeert ze, sorteren op Geluid
 
 ## Notities
 - Na elke nieuwe build moet Toegankelijkheid opnieuw worden toegestaan (ad-hoc handtekening).

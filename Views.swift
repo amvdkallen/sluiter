@@ -35,6 +35,12 @@ struct RowView: View {
                 }
             }
             Spacer()
+            if item.playingAudio {
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.system(size: 12))
+                    .foregroundColor(selected ? .white : .accentColor)
+                    .help("Maakt nu geluid")
+            }
             if isProtected {
                 Image(systemName: "pin.fill")
                     .font(.system(size: 11))
@@ -121,6 +127,17 @@ struct ContentView: View {
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                     .help("Sorteren (⌘S wisselt)")
+                }
+                let audibleCount = model.mode.hasMetrics ? model.audible.count : 0
+                if audibleCount > 0 {
+                    Button {
+                        model.markAudible()
+                    } label: {
+                        Label("\(audibleCount)", systemImage: "speaker.wave.2.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .buttonStyle(.borderless)
+                    .help("\(audibleCount) maken geluid: \(model.audible.map(\.title).joined(separator: ", ")). Klik of ⌘G om ze te markeren, dan spatie om te sluiten.")
                 }
                 Image(systemName: "magnifyingglass").opacity(0.5)
                 Text(model.filter.isEmpty ? "Typ om te filteren" : model.filter)
@@ -220,7 +237,7 @@ struct ContentView: View {
 
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("↑↓ kiezen · spatie/⏎ sluiten · ⇧↑↓/⌘A markeren · ⇧⏎ forceer · ⌘⏎ alles · → toon · ⌘P beschermen · ⌘⌫ opruimen · ⇥ wissel")
+                    Text("↑↓ kiezen · spatie/⏎ sluiten · ⇧↑↓/⌘A markeren · ⇧⏎ forceer · ⌘⏎ alles · → toon · ⌘G geluid · ⌘P beschermen · ⌘⌫ opruimen · ⇥ wissel")
                         .font(.system(size: 11)).opacity(0.6)
                     if !model.status.isEmpty {
                         Text(model.status).font(.system(size: 11, weight: .medium)).lineLimit(2)

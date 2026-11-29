@@ -20,6 +20,7 @@ struct Item: Identifiable {
     var tab: TabRef? = nil
     var cpuPercent: Double? = nil
     var notResponding = false
+    var playingAudio = false
     var lastUsed: Date? = nil
 }
 
@@ -33,7 +34,7 @@ final class Model: ObservableObject {
     }
 
     enum SortOrder: String, CaseIterable {
-        case memory = "Geheugen", cpu = "CPU", idle = "Langst ongebruikt", name = "Naam"
+        case memory = "Geheugen", cpu = "CPU", audio = "Geluid", idle = "Langst ongebruikt", name = "Naam"
         var next: SortOrder {
             let all = Self.allCases
             return all[(all.firstIndex(of: self)! + 1) % all.count]
@@ -267,6 +268,7 @@ final class Model: ObservableObject {
         switch sortOrder {
         case .memory: items.sort { $0.memoryMB > $1.memoryMB }
         case .cpu: items.sort { ($0.cpuPercent ?? 0, $0.memoryMB) > ($1.cpuPercent ?? 0, $1.memoryMB) }
+        case .audio: items.sort { ($0.playingAudio ? 1 : 0, $0.memoryMB) > ($1.playingAudio ? 1 : 0, $1.memoryMB) }
         case .idle: items.sort { ($0.lastUsed ?? .distantPast) < ($1.lastUsed ?? .distantPast) }
         case .name: items.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
         }
@@ -387,6 +389,7 @@ final class Model: ObservableObject {
                 }
                 cpuSamples[pid] = (ns, m.timestamp)
             }
+            items[i].playingAudio = m.playingAudio.contains(pid)
             if m.hangChecked {
                 // Pas na twee keer achter elkaar geen antwoord markeren (voorkomt valse meldingen).
                 hangStrikes[pid] = m.hung.contains(pid) ? (hangStrikes[pid] ?? 0) + 1 : 0
@@ -421,6 +424,21 @@ final class Model: ObservableObject {
     func toggleMarkAll() {
         let ids = Set(visible.map(\.id))
         marked = ids.isSubset(of: marked) ? [] : marked.union(ids)
+        updateMarkStatus()
+    }
+
+    /// Items die nu geluid maken.
+    var audible: [Item] { items.filter(\.playingAudio) }
+
+    /// ⌘G: markeer alles wat geluid maakt (nogmaals = markering eraf), daarna spatie/⏎ om te sluiten.
+    func markAudible() {
+        let ids = Set(audible.map(\.id))
+        guard !ids.isEmpty else {
+            status = mode.hasMetrics ? "Er maakt nu niets geluid." : "Geluid zie je in Apps en Processen."
+            return
+        }
+        marked = ids.isSubset(of: marked) ? marked.subtracting(ids) : marked.union(ids)
+        if !marked.isEmpty, let first = visible.firstIndex(where: { ids.contains($0.id) }) { selection = first }
         updateMarkStatus()
     }
 

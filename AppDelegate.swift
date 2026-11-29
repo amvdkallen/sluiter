@@ -115,7 +115,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let actionsMenu = NSMenu(title: "Acties")
         let protect = actionsMenu.addItem(withTitle: "Beschermen aan/uit", action: #selector(protectSelected), keyEquivalent: "p")
         let cleanup = actionsMenu.addItem(withTitle: "Opruimen…", action: #selector(cleanUp), keyEquivalent: "\u{8}")
-        [protect, cleanup].forEach { $0.target = self }
+        let audio = actionsMenu.addItem(withTitle: "Markeer apps die geluid maken", action: #selector(markAudible), keyEquivalent: "g")
+        [protect, cleanup, audio].forEach { $0.target = self }
         actionsItem.submenu = actionsMenu
         viewItem.submenu = viewMenu
         main.addItem(viewItem)
@@ -213,6 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     @objc private func showProcesses() { if model.mode != .processes { model.setMode(.processes) } }
     @objc private func refresh() { model.reload(keepSelection: true) }
     @objc private func protectSelected() { model.toggleProtectSelected() }
+    @objc private func markAudible() { model.markAudible() }
     @objc private func cleanUp() { model.cleanUp() }
 
     func toggle() {
@@ -260,6 +262,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         default:
             if cmd && e.charactersIgnoringModifiers?.lowercased() == "p" {
                 model.toggleProtectSelected()
+                return true
+            }
+            if cmd && e.charactersIgnoringModifiers?.lowercased() == "g" {
+                model.markAudible()
                 return true
             }
             if cmd && e.charactersIgnoringModifiers?.lowercased() == "s" {
