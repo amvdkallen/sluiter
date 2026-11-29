@@ -30,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if !HotKey.shared.register(keyCode: settings.hotKeyCode, carbonModifiers: settings.hotKeyModifiers) {
             model.status = "Sneltoets \(settings.hotKeyDisplay) is bezet door een andere app — kies een andere via ⌘,"
         }
+        Switcher.shared.registerHotKeys()
         settings.$hotKeyDisplay
             .sink { [weak self] display in self?.openMenuItem?.title = "Openen (\(display))" }
             .store(in: &cancellables)
@@ -146,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let open = menu.addItem(withTitle: "Openen (\(Settings.shared.hotKeyDisplay))", action: #selector(showFromMenu), keyEquivalent: "")
         open.target = self
         openMenuItem = open
+        menu.addItem(withTitle: "Vensteroverzicht (⌃⌥↑)", action: #selector(showGrid), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Instellingen…", action: #selector(openSettings), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Stop Sluiter", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
@@ -153,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     @objc private func showFromMenu() { show() }
+    @objc private func showGrid() { Switcher.shared.open(.grid) }
 
     // MARK: Werksets-menu
 

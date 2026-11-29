@@ -41,6 +41,8 @@ Bovenin: systeembalk met geheugen, geheugendruk, CPU en swap, plus advies als je
 | → of dubbelklik | naar app / venster / tabblad springen |
 | ⌘⏎ | alles in de lijst sluiten (2× drukken, beschermde apps blijven) |
 | ⌘P | app beschermen 📌 (nooit meesluiten) |
+| ⌥⇥ (vasthouden) | vensterwisselaar: balk met alle vensters, ⌥ loslaten = erheen; spatie/W/✕ sluit venster, Q stopt app, M minimaliseert, G = overzicht |
+| ⌃⌥↑ | vensteroverzicht (raster, blijft open), zelfde toetsen; ⏎/klik = erheen |
 | ⌘G | markeer alle apps die nu geluid maken (🔊 in de lijst), daarna spatie om ze te sluiten |
 | ⌘⌫ | **Opruimen**: alle apps sluiten behalve beschermde (2× drukken) |
 | ⌘S | sorteren: geheugen → CPU → langst ongebruikt → naam |

@@ -24,6 +24,7 @@ Bij onderbreking (usage limit): `git log --oneline` + deze lijst laten zien waar
 - [x] 10+11. Spring naar venster + vensters groeperen per app
 - [x] 12. Werksets opslaan/herstellen
 - [x] 13. Achtergrondprocessen
+- [x] 15. Vensterwisselaar ⌥⇥ + overzicht ⌃⌥↑ met sluitknoppen, miniaturen via ScreenCaptureKit (Schermopname), icoon-terugval
 - [x] 14. Geluid: 🔊 bij apps die audio afspelen (CoreAudio, helpers via responsible-pid), ⌘G markeert ze, sorteren op Geluid
 
 ## Notities

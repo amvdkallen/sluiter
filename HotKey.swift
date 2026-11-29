@@ -6,31 +6,50 @@ import Carbon.HIToolbox
 final class HotKey {
     static let shared = HotKey()
 
+    /// Hoofdsneltoets (Sluiter openen), id 1.
     var action: (() -> Void)?
-    private var ref: EventHotKeyRef?
+    private var refs: [UInt32: EventHotKeyRef] = [:]
+    private var actions: [UInt32: () -> Void] = [:]
     private var handlerRef: EventHandlerRef?
 
     private init() {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
-            DispatchQueue.main.async { HotKey.shared.action?() }
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
+            var hk = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
+                              nil, MemoryLayout<EventHotKeyID>.size, nil, &hk)
+            let id = hk.id
+            DispatchQueue.main.async { HotKey.shared.fire(id) }
             return noErr
         }, 1, &spec, nil, &handlerRef)
     }
 
-    /// (Her)registreert de sneltoets. Geeft false als een andere app hem al gebruikt.
+    private func fire(_ id: UInt32) {
+        if id == 1 { action?() } else { actions[id]?() }
+    }
+
+    /// (Her)registreert de hoofdsneltoets. Geeft false als een andere app hem al gebruikt.
     @discardableResult
     func register(keyCode: Int, carbonModifiers: Int) -> Bool {
-        unregister()
-        let id = EventHotKeyID(signature: OSType(0x534C5452), id: 1) // 'SLTR'
-        let status = RegisterEventHotKey(UInt32(keyCode), UInt32(carbonModifiers), id,
+        register(id: 1, keyCode: keyCode, carbonModifiers: carbonModifiers, action: nil)
+    }
+
+    /// Extra sneltoets met eigen id (bv. de vensterwisselaar).
+    @discardableResult
+    func register(id: UInt32, keyCode: Int, carbonModifiers: Int, action: (() -> Void)?) -> Bool {
+        unregister(id: id)
+        if let action { actions[id] = action }
+        var ref: EventHotKeyRef?
+        let hkID = EventHotKeyID(signature: OSType(0x534C5452), id: id) // 'SLTR'
+        let status = RegisterEventHotKey(UInt32(keyCode), UInt32(carbonModifiers), hkID,
                                          GetApplicationEventTarget(), 0, &ref)
+        if status == noErr, let ref { refs[id] = ref }
         return status == noErr
     }
 
-    func unregister() {
-        if let ref { UnregisterEventHotKey(ref) }
-        ref = nil
+    func unregister(id: UInt32 = 1) {
+        if let ref = refs.removeValue(forKey: id) { UnregisterEventHotKey(ref) }
+        if id != 1 { actions[id] = nil }
     }
 
     // MARK: Hulpjes voor weergave en omrekenen

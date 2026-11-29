@@ -19,6 +19,11 @@ final class Settings: ObservableObject {
     @Published var hotKeyModifiers: Int { didSet { defaults.set(hotKeyModifiers, forKey: "hotKeyModifiers") } }
     @Published var hotKeyDisplay: String { didSet { defaults.set(hotKeyDisplay, forKey: "hotKeyDisplay") } }
 
+    /// Vensterwisselaar: ⌥⇥ (balk) en ⌃⌥↑ (overzicht).
+    @Published var switcherEnabled: Bool {
+        didSet { defaults.set(switcherEnabled, forKey: "switcherEnabled"); Switcher.shared.registerHotKeys() }
+    }
+
     /// Venster tonen als Sluiter start (uit = stil starten, bv. bij inloggen).
     @Published var showWindowOnLaunch: Bool { didSet { defaults.set(showWindowOnLaunch, forKey: "showWindowOnLaunch") } }
 
@@ -32,6 +37,7 @@ final class Settings: ObservableObject {
         hotKeyCode = defaults.object(forKey: "hotKeyCode") as? Int ?? kVK_Space
         hotKeyModifiers = defaults.object(forKey: "hotKeyModifiers") as? Int ?? (controlKey | optionKey)
         hotKeyDisplay = defaults.string(forKey: "hotKeyDisplay") ?? "⌃⌥Spatie"
+        switcherEnabled = defaults.object(forKey: "switcherEnabled") as? Bool ?? true
         showWindowOnLaunch = defaults.object(forKey: "showWindowOnLaunch") as? Bool ?? true
         alertsEnabled = defaults.object(forKey: "alertsEnabled") as? Bool ?? true
         alertThresholdGB = defaults.object(forKey: "alertThresholdGB") as? Double ?? 3

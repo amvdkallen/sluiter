@@ -36,6 +36,23 @@ struct SettingsView: View {
                     .font(.caption).foregroundColor(.secondary)
             }
 
+            Section("Vensterwisselaar") {
+                Toggle("Vensterwisselaar aan", isOn: $settings.switcherEnabled)
+                Text("⌥⇥ ingedrukt houden: balk met al je vensters, ⌥ loslaten = erheen. ⌃⌥↑: overzicht van alle vensters dat open blijft. In beide: spatie of ✕ sluit het venster, Q stopt de app, M minimaliseert, esc annuleert.")
+                    .font(.caption).foregroundColor(.secondary)
+                HStack {
+                    Text("Miniaturen van vensters")
+                    Spacer()
+                    if Switcher.canCaptureThumbnails {
+                        Label("aan", systemImage: "checkmark.circle.fill").foregroundColor(.green)
+                    } else {
+                        Button("Aanzetten (Schermopname)…") { Switcher.requestThumbnailPermission() }
+                    }
+                }
+                Text("Zonder Schermopname-toestemming toont Sluiter het app-icoon in plaats van een miniatuur. Sluiter maakt alleen beelden terwijl de wisselaar open is en bewaart niets.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+
             Section("Waarschuwingen") {
                 Toggle("Stuur meldingen als een app je Mac vertraagt", isOn: Binding(
                     get: { settings.alertsEnabled },
